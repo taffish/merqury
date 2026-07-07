@@ -4,9 +4,10 @@ TAFFISH wrapper for [Merqury](https://github.com/marbl/merqury), a k-mer based
 toolkit for reference-free genome assembly evaluation, QV estimation,
 completeness analysis, spectra plots, and trio hap-mer phasing assessment.
 
-This package tracks the latest tagged upstream release, Merqury `v1.3`, and
-packages it with upstream-recommended Meryl `v1.4.1`, R plotting dependencies,
-Java, BEDTools, SAMtools, and common compression helpers in one container.
+This package tracks the latest tagged upstream release, Merqury `v1.4.1`, and
+packages it with upstream-recommended Meryl `v1.4.1`, Mash, R plotting
+dependencies, Java, BEDTools, SAMtools, and common compression helpers in one
+container.
 
 ## Installation
 
@@ -20,7 +21,7 @@ taf install merqury
 Install the exact release:
 
 ```sh
-taf install merqury 1.3-r2
+taf install merqury 1.4.1-r1
 ```
 
 For local testing before the app is published to the public index:
@@ -61,6 +62,12 @@ Run the standard single-machine Merqury workflow:
 taf-merqury merqury.sh read-db.meryl asm1.fasta out_prefix
 ```
 
+Run with homopolymer-compressed input Meryl databases:
+
+```sh
+taf-merqury merqury.sh -c read-db.hpc.meryl asm1.fasta out_prefix
+```
+
 Run a two-assembly evaluation:
 
 ```sh
@@ -97,12 +104,19 @@ Run a focused QV-only helper:
 taf-merqury qv.sh read-db.meryl asm1.fasta out_prefix
 ```
 
+Run the Mash-based fast QV estimate helper:
+
+```sh
+taf-merqury merqury-mash.sh 21 asm1.fasta reads.fofn 8
+```
+
 Because this is a command-mode TAFFISH tool, the first non-option argument is
 treated as a command available inside the container. The clearest form is:
 
 ```sh
 taf-merqury merqury.sh ...
 taf-merqury meryl ...
+taf-merqury merqury-mash.sh ...
 taf-merqury spectra-cn.sh ...
 taf-merqury plot_spectra_cn.R --help
 ```
@@ -119,8 +133,12 @@ Merqury assumes Meryl databases are directories named with the `.meryl` suffix.
 The main workflow accepts:
 
 ```text
-merqury.sh <read-db.meryl> [<mat.meryl> <pat.meryl>] <asm1.fasta> [asm2.fasta] <out>
+merqury.sh [-c] <read-db.meryl> [<mat.meryl> <pat.meryl>] <asm1.fasta> [asm2.fasta] <out>
 ```
+
+Use `-c` when the input Meryl databases are homopolymer-compressed and the
+assembly FASTA is not. Merqury `v1.4.1` also supports gzipped assembly FASTA
+files for the standard workflow.
 
 Typical outputs include:
 
@@ -163,9 +181,11 @@ Important bundled commands and scripts include:
 ```text
 merqury.sh
 merqury
+merqury-mash.sh
 best_k.sh
 meryl
 meryl-lookup
+mash
 qv.sh
 spectra-cn.sh
 per_seq_qv.sh
@@ -185,7 +205,7 @@ plot_block_N.R
 The container image is built from `docker/Dockerfile`. It downloads and verifies:
 
 ```text
-Merqury v1.3 source archive
+Merqury v1.4.1 source archive
 Meryl v1.4.1 source archive
 Meryl utility submodule source at its v1.4.1 gitlink
 ```
@@ -194,7 +214,7 @@ It builds Meryl from source and installs Merqury's shell, Java, and R scripts.
 Runtime dependencies include:
 
 ```text
-bash, meryl, meryl-lookup, Rscript, argparse, ggplot2, scales,
+bash, meryl, meryl-lookup, mash, Rscript, argparse, ggplot2, scales,
 Java runtime, bedtools, samtools, pigz, gzip, bzip2, xz
 ```
 
@@ -210,18 +230,20 @@ published as `linux/amd64` only.
 
 ## Boundaries
 
-This package intentionally tracks Merqury `v1.3`, the latest tagged GitHub
-release, while bundling Meryl `v1.4.1` because current upstream Merqury
-documentation recommends latest Meryl/Merqury and lists Meryl `v1.4.1` as the
-dependency. Merqury scripts are still from the `v1.3` tag, so unreleased
-Merqury `master` script behavior for Verkko homopolymer-compressed hapmers is
-not claimed by this `1.3-r2` package.
+This package tracks Merqury `v1.4.1`, which upstream describes as compatible
+and tested with Meryl `v1.4.1`. The `-c` Merqury workflow for
+homopolymer-compressed Meryl databases is included from the tagged release and
+is no longer treated as unreleased `master` behavior.
+
+The Mash-based fast QV helper `merqury-mash.sh` is included and `mash` is
+bundled in the image. This helper is a quick estimate path and is not a
+replacement for the full Merqury workflow.
 
 The Slurm `_submit_*.sh` wrappers are included as upstream files, but the image
 does not bundle or configure Slurm `sbatch`; adapt those scripts to your site
 environment if you use them.
 
-The core Merqury `v1.3` workflow writes `.wig` files. The optional BigWig helper
+The core Merqury workflow writes `.wig` files. The optional BigWig helper
 scripts that call UCSC `wigToBigWig` are included, but `wigToBigWig` is not
 bundled in this image. Convert `.wig` files with a separate UCSC tools app or
 local site installation when needed.
@@ -235,13 +257,14 @@ upstream Arabidopsis or human examples.
 The TAFFISH smoke metadata checks:
 
 ```text
-exist: merqury.sh, merqury, best_k.sh, qv.sh, spectra-cn.sh,
-       plot_spectra_cn.R, meryl, meryl-lookup, Rscript, java,
-       bedtools, samtools, pigz, bash
-test:  packaged Merqury version marker reports 1.3
+exist: merqury.sh, merqury, merqury-mash.sh, best_k.sh, qv.sh,
+       spectra-cn.sh, plot_spectra_cn.R, meryl, meryl-lookup,
+       mash, Rscript, java, bedtools, samtools, pigz, bash
+test:  packaged Merqury version marker reports 1.4.1
 test:  packaged Meryl version marker reports 1.4.1
 test:  MERQURY is set to /opt/merqury
-test:  Merqury usage, best_k.sh, Meryl help, meryl-lookup help
+test:  Merqury usage including -c, merqury-mash.sh usage, best_k.sh,
+       Meryl help, meryl-lookup help, and Mash version
 test:  R packages argparse, ggplot2, scales are loadable
 test:  Java, BEDTools, SAMtools, and pigz are callable
 test:  a tiny offline FASTA can be counted with Meryl and analyzed by
@@ -255,17 +278,20 @@ download workflows.
 
 ## License Boundary
 
-The TAFFISH app packaging files are licensed under Apache-2.0. The packaged upstream Merqury software is covered by: Public Domain. Bundled third-party components, datasets, models, and external resources keep their own license terms.
+The TAFFISH app packaging files are licensed under Apache-2.0. The packaged
+upstream Merqury software is covered by: Public Domain. Bundled Meryl, Mash,
+Debian packages, third-party components, datasets, models, and external
+resources keep their own license terms.
 
 ## Upstream
 
 - Project: Merqury
 - Source: <https://github.com/marbl/merqury>
-- Release: <https://github.com/marbl/merqury/releases/tag/v1.3>
+- Release: <https://github.com/marbl/merqury/releases/tag/v1.4.1>
 - Bundled Meryl: <https://github.com/marbl/meryl/releases/tag/v1.4.1>
 - Upstream license: Public Domain / United States Government Work notice
 - Citation: Rhie et al. 2020, doi:10.1186/s13059-020-02134-9, PMID:32928274
 
-The repository wrapper files follow the same public-domain notice as upstream
-Merqury. Bundled Meryl and Debian packages are distributed under their own
-upstream terms.
+The repository wrapper, Dockerfile, README/help, smoke metadata, and release
+notes are TAFFISH packaging files under Apache-2.0. Upstream Merqury, bundled
+Meryl, Mash, and Debian packages are distributed under their own upstream terms.

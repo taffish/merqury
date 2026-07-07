@@ -1,5 +1,5 @@
-ARG MERQURY_VERSION=1.3
-ARG MERQURY_SOURCE_SHA256=b6e3f54a6fe30acfe6f2b15ebc26a103a51980adfc03522e712a2baa5e79131a
+ARG MERQURY_VERSION=1.4.1
+ARG MERQURY_SOURCE_SHA256=4340ccf1523f30d9f58697ec501555db8dd8d21c9231b6c104e0b883c21fcecb
 ARG MERYL_VERSION=1.4.1
 ARG MERYL_SOURCE_SHA256=f365bfc114ee06c3e3ff8a2d458b24bb40bda97ab45e5de99bb298455ae13866
 ARG MERYL_UTILITY_COMMIT=99676106a395899543c20d1086927b97bf5f46eb
@@ -108,6 +108,7 @@ RUN set -eux; \
             libgcc-s1 \
             libgomp1 \
             libstdc++6 \
+            mash \
             pigz \
             r-base-core \
             r-cran-argparse \
@@ -145,10 +146,13 @@ RUN set -eux; \
     test "$(cat /usr/local/share/doc/merqury/MERYL_VERSION)" = "${MERYL_VERSION}"; \
     test "$MERQURY" = "/opt/merqury"; \
     merqury.sh 2>&1 | grep -F "Usage: merqury.sh" >/dev/null; \
+    merqury.sh 2>&1 | grep -F "[-c]" >/dev/null; \
     merqury 2>&1 | grep -F "Usage: merqury.sh" >/dev/null; \
+    merqury-mash.sh 2>&1 | grep -F "fast version of QV estimates using mash" >/dev/null; \
     best_k.sh 1000000 2>&1 | grep -E "^14\\." >/dev/null; \
     meryl -h 2>&1 | grep -F "COMMANDS:" >/dev/null; \
     meryl-lookup 2>&1 | grep -F "usage:" >/dev/null; \
+    mash --version 2>&1 | grep -E "^2\\.3" >/dev/null; \
     Rscript -e "library(argparse); library(ggplot2); library(scales)"; \
     plot_spectra_cn.R --help 2>&1 | grep -F "spectra-cn plots" >/dev/null; \
     java -version >/dev/null 2>&1; \
