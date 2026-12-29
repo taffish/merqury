@@ -1,39 +1,33 @@
-# taf-merqury
+# Merqury
 
-TAFFISH wrapper for [Merqury](https://github.com/marbl/merqury), a k-mer based
-toolkit for reference-free genome assembly evaluation, QV estimation,
-completeness analysis, spectra plots, and trio hap-mer phasing assessment.
+Merqury evaluates genome assembly quality, completeness and phasing from k-mer counts without a reference genome.
 
-This package tracks the latest tagged upstream release, Merqury `v1.4.1`, and
-packages it with upstream-recommended Meryl `v1.4.1`, Mash, R plotting
-dependencies, Java, BEDTools, SAMtools, and common compression helpers in one
-container.
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `merqury` · `1.4.1-r1` · [Upstream](https://github.com/marbl/merqury) · [TAFFISH Hub](https://taffish.github.io/en/apps/merqury/1.4.1-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-Install from the public TAFFISH Hub index:
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`.
 
 ```sh
 taf update
-taf install merqury
-```
-
-Install the exact release:
-
-```sh
 taf install merqury 1.4.1-r1
 ```
 
-For local testing before the app is published to the public index:
+## Quick Start
+
+Use `asm1.fasta` and a matching read database directory `read-db.meryl/` in a fresh writable workspace. Reserve `out_prefix` and avoid an existing `asm1.meryl/`.
 
 ```sh
-taf install --from .
+taf-merqury-v1.4.1-r1 merqury.sh read-db.meryl asm1.fasta out_prefix
 ```
 
-This app is `linux/amd64` only. The Docker and Podman wrapper declares
-`--platform linux/amd64`, so arm64 hosts such as Apple Silicon Macs can run it
-through container emulation. Native `linux/arm64` is not claimed because Meryl
-`v1.4.1` builds x86 SSE code in its utility library.
+Read `out_prefix.qv` for quality estimates and `out_prefix.completeness.stats` for completeness.
 
 ## Usage
 
@@ -127,7 +121,15 @@ Option-leading calls can use the default command with `--`:
 taf-merqury -- read-db.meryl asm1.fasta out_prefix
 ```
 
-## Inputs And Outputs
+### TAFFISH help
+
+```sh
+taf-merqury-v1.4.1-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/merqury/1.4.1-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
 
 Merqury assumes Meryl databases are directories named with the `.meryl` suffix.
 The main workflow accepts:
@@ -163,7 +165,55 @@ Meryl uses OpenMP and may use all available CPUs by default. Set
 `OMP_NUM_THREADS` through your container backend or shell when you need a fixed
 thread count.
 
-## Packaged Commands
+## Technical Details
+
+Release: [v1.4.1-r1](https://github.com/taffish/merqury/tree/v1.4.1-r1) · [Package manifest](https://github.com/taffish/merqury/blob/fe51efa55a3440dfc442dbc1d6709a66783b1136/taffish.toml) · Image: `ghcr.io/taffish/merqury:1.4.1-r1`
+
+<details>
+<summary>Package overview</summary>
+
+TAFFISH wrapper for [Merqury](https://github.com/marbl/merqury), a k-mer based
+toolkit for reference-free genome assembly evaluation, QV estimation,
+completeness analysis, spectra plots, and trio hap-mer phasing assessment.
+
+This package tracks the latest tagged upstream release, Merqury `v1.4.1`, and
+packages it with upstream-recommended Meryl `v1.4.1`, Mash, R plotting
+dependencies, Java, BEDTools, SAMtools, and common compression helpers in one
+container.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Install from the public TAFFISH Hub index:
+
+```sh
+taf update
+taf install merqury
+```
+
+Install the exact release:
+
+```sh
+taf install merqury 1.4.1-r1
+```
+
+To test a local source checkout instead:
+
+```sh
+taf install --from .
+```
+
+This app is `linux/amd64` only. The Docker and Podman wrapper declares
+`--platform linux/amd64`, so arm64 hosts such as Apple Silicon Macs can run it
+through container emulation. Native `linux/arm64` is not claimed because Meryl
+`v1.4.1` builds x86 SSE code in its utility library.
+
+</details>
+
+<details>
+<summary>Packaged Commands</summary>
 
 The image puts these Merqury directories on `PATH`:
 
@@ -200,7 +250,10 @@ plot_blob.R
 plot_block_N.R
 ```
 
-## Container
+</details>
+
+<details>
+<summary>Container</summary>
 
 The container image is built from `docker/Dockerfile`. It downloads and verifies:
 
@@ -228,7 +281,10 @@ Meryl `v1.4.1` is distributed upstream with a Linux amd64 binary, and its source
 build currently uses x86 SSE headers. For that reason this TAFFISH image is
 published as `linux/amd64` only.
 
-## Boundaries
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 This package tracks Merqury `v1.4.1`, which upstream describes as compatible
 and tested with Meryl `v1.4.1`. The `-c` Merqury workflow for
@@ -252,7 +308,10 @@ The image does not download large example data or public pre-built Meryl
 databases. Fetch those explicitly in your workflow if you want to reproduce the
 upstream Arabidopsis or human examples.
 
-## Smoke Test
+</details>
+
+<details>
+<summary>Smoke Test</summary>
 
 The TAFFISH smoke metadata checks:
 
@@ -276,14 +335,22 @@ not validate large-genome performance, biological accuracy, trio switch-error
 interpretation, Slurm submission, BigWig conversion, or external database
 download workflows.
 
-## License Boundary
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Public Domain.
+
+### License Boundary
 
 The TAFFISH app packaging files are licensed under Apache-2.0. The packaged
 upstream Merqury software is covered by: Public Domain. Bundled Meryl, Mash,
 Debian packages, third-party components, datasets, models, and external
 resources keep their own license terms.
 
-## Upstream
+### Upstream
 
 - Project: Merqury
 - Source: <https://github.com/marbl/merqury>
@@ -295,3 +362,7 @@ resources keep their own license terms.
 The repository wrapper, Dockerfile, README/help, smoke metadata, and release
 notes are TAFFISH packaging files under Apache-2.0. Upstream Merqury, bundled
 Meryl, Mash, and Debian packages are distributed under their own upstream terms.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
