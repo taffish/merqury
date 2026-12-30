@@ -8,6 +8,15 @@ Merqury evaluates genome assembly quality, completeness and phasing from k-mer c
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+Merqury 1.4.1 defaults to `merqury.sh`. Its alias is `merqury`.
+
+- Meryl 1.4.1 supplies `meryl` and `meryl-lookup` for k-mer databases. `best_k.sh` estimates a suitable k-mer length.
+- `qv.sh` and `merqury-mash.sh` estimate assembly quality. `spectra-cn.sh` and `plot_spectra_cn.R` produce copy-number spectra and plots.
+
+Supply your own read database. Optional Slurm submission scripts require external `sbatch` and BigWig conversion scripts require external `wigToBigWig`.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
